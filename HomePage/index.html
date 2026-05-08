@@ -15,6 +15,7 @@
     <!-- Shared storefront styles load before the homepage-specific stylesheet. -->
     <link rel="stylesheet" href="../shared/base.css" />
     <link rel="stylesheet" href="index.css" />
+    <script src="../shared/auth_guard.js"></script>
   </head>
   <body>
     <!-- Shared site header: brand, search, theme toggle, and cart/wishlist navigation. -->
@@ -203,13 +204,19 @@
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
     <!-- Homepage module fetches data and wires up search, filters, and product actions. -->
-    <script type="module" src="index.js"></script>
-    <script src="shared/auth-guard.js"></script>
+    <!-- At the bottom of HomePage/index.html, replace all auth scripts with this: -->
+
+<script src="../shared/auth_guard.js"></script>
 <script src="../auth/auth.js"></script>
+
 <script>
-  if (!localStorage.getItem("isLoggedIn")) {
-    window.location.href = "../auth/login.html";
+  // Optional: Show welcome message
+  const user = getCurrentUser();
+  if (user) {
+    console.log("✅ Logged in as:", user.name || user.email);
   }
 </script>
+
+<script type="module" src="index.js"></script>
   </body>
 </html>

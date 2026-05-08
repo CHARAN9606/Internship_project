@@ -1,59 +1,61 @@
+// =============================================
+// auth/auth.js
+// =============================================
 
-function signup() {
-  const username = document.getElementById("signupUser").value.trim();
-  const password = document.getElementById("signupPass").value.trim();
+const API_BASE = "http://localhost:3000";
 
-  let users = JSON.parse(localStorage.getItem("users")) || [];
+async function signupUser(userData) {
+  try {
+    const response = await fetch(`${API_BASE}/signup`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(userData)
+    });
 
-  if (users.find(u => u.username === username)) {
-    alert("⚠️ User already exists. Please login.");
-    return;
+    return await response.json();
+  } catch (error) {
+    console.error("Signup error:", error);
+    return { success: false, message: "Network error. Is backend running?" };
   }
-
-  users.push({ username, password });
-  localStorage.setItem("users", JSON.stringify(users));
-
-  alert("✅ Signup successful!");
-
-  // ✔ signup.html → login.html (same folder)
-  window.location.href = "login.html";
 }
 
+async function loginUser(credentials) {
+  try {
+    const response = await fetch(`${API_BASE}/login`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(credentials)
+    });
 
-function login() {
-  const username = document.getElementById("loginUser").value.trim();
-  const password = document.getElementById("loginPass").value.trim();
-
-  let users = JSON.parse(localStorage.getItem("users")) || [];
-
-  const user = users.find(u => u.username === username);
-
-  if (!user) {
-    alert("❌ User not found. Please signup.");
-    return;
+    return await response.json();
+  } catch (error) {
+    console.error("Login error:", error);
+    return { success: false, message: "Network error. Is backend running on port 3000?" };
   }
-
-  if (user.password !== password) {
-    alert("❌ Incorrect password");
-    return;
-  }
-
-  localStorage.setItem("currentUser", username);
-  localStorage.setItem("isLoggedIn", "true");
-
-  alert("✅ Login successful!");
-
-  // ✔ auth/login.html → HomePage/index.html
-  window.location.href = "../HomePage/index.html";
 }
-
 
 function logout() {
-  localStorage.removeItem("isLoggedIn");
   localStorage.removeItem("currentUser");
-
-  alert("Logged out");
-
-  // ✔ HomePage/index.html → auth/login.html
+  localStorage.removeItem("isLoggedIn");
   window.location.href = "../auth/login.html";
 }
+
+function isLoggedIn() {
+  return localStorage.getItem("currentUser") !== null;
+}
+
+function getCurrentUser() {
+  const user = localStorage.getItem("currentUser");
+  return user ? JSON.parse(user) : null;
+}
+
+// Make functions available globally
+window.signupUser = signupUser;
+window.loginUser = loginUser;
+window.logout = logout;
+window.isLoggedIn = isLoggedIn;
+window.getCurrentUser = getCurrentUser;
