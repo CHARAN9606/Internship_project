@@ -183,12 +183,16 @@ export function bindThemeToggle(button) {
   });
 }
 
+const INR_RATE = 94.5;
+
 export function formatCurrency(value) {
-  return new Intl.NumberFormat("en-US", {
+  const inrValue = Number(value || 0) * INR_RATE;
+
+  return new Intl.NumberFormat("en-IN", {
     style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 2,
-  }).format(Number(value || 0));
+    currency: "INR",
+    maximumFractionDigits: 0,
+  }).format(inrValue);
 }
 
 export function normalizeProduct(item, index) {
